@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+:root {
+  --bg:        #F4F1EA;
+  --surface:   #FBF9F4;
+  --surface-2: #EDE9DF;
+  --ink:       #141B2D;
+  --muted:     rgba(20, 27, 45, 0.62);
+  --faint:     rgba(20, 27, 45, 0.38);
+  --rule:      rgba(20, 27, 45, 0.14);
+  --accent:    #141B2D;
+  --positive:  #141B2D;
+  --leak:      #FF5A4E;
+  --leak-text: #B8322A;
+  --focus:     #141B2D;
+}
+
+[data-theme="dark"] {
+  --bg:        #141B2D;
+  --surface:   #1B2438;
+  --surface-2: #232E47;
+  --ink:       #F4F1EA;
+  --muted:     rgba(244, 241, 234, 0.62);
+  --faint:     rgba(244, 241, 234, 0.38);
+  --rule:      rgba(244, 241, 234, 0.14);
+  --accent:    #F4F1EA;
+  --positive:  #F4F1EA;
+  --leak:      #FF5A4E;
+  --leak-text: #FF5A4E;
+  --focus:     #F4F1EA;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-leak: var(--leak);
+  --color-leak-text: var(--leak-text);
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    var(--rule) 31px,
+    var(--rule) 32px
+  );
+}

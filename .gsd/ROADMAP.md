@@ -6,8 +6,8 @@ updated: 2026-12-02
 
 # Roadmap — 7-Day Phase-Wise Execution Plan
 
-> **Current Phase:** 1 - Foundation & Database
-> **Status:** planning
+> **Current Phase:** 2 - Core Model Engine, Static Strategy Data & Backend APIs
+> **Status:** executing
 > **Branch Model:** `database`, `backend`, `frontend`, `test` → `main` (Vercel Production)
 
 ## Must-Haves (from SPEC)
@@ -21,14 +21,14 @@ updated: 2026-12-02
 ---
 
 ## Phase 1: Foundation, Tooling & Database (Day 1)
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 **Target Branches:** `main` (scaffold) → `database` (schema & RLS)
 **Objective:** Bootstrap Next.js App Router + TypeScript + Tailwind + Vitest + `.env.example`, and author version-controlled Supabase SQL migrations with RLS.
 
 **Day 1 Tasks:**
-- [ ] **Plan 1.1 (`main`):** Initialize Next.js (App Router, TS, Tailwind), install `zod`, `lucide-react`, `motion`, `d3-sankey`, `d3-scale`, `@supabase/supabase-js`, `@supabase/ssr`, `vitest`. Create `.env.example`, `src/styles/tokens.css`, `src/lib/format.ts` (`en-IN` INR formatters).
-- [ ] **Plan 1.2 (`database`):** Write `supabase/migrations/0001_init.sql` (`channels`, `leads`, `referral_links`, `link_clicks`, `conversions`, `outreach_log`), indexes, derived commission/milestone view, and `owner_id = auth.uid()` RLS policies on all tables.
-- [ ] **Verification Gate:** `npm run build` & `npm run lint` pass on `main`; SQL migration linted/reviewed and merged from `database` → `main`.
+- [x] **Plan 1.1 (`main`):** Initialize Next.js (App Router, TS, Tailwind), install `zod`, `lucide-react`, `motion`, `d3-sankey`, `d3-scale`, `@supabase/supabase-js`, `@supabase/ssr`, `vitest`. Create `.env.example`, `src/styles/tokens.css`, `src/lib/format.ts` (`en-IN` INR formatters).
+- [x] **Plan 1.2 (`database`):** Write `supabase/migrations/0001_init.sql` (`channels`, `leads`, `referral_links`, `link_clicks`, `conversions`, `outreach_log`), indexes, derived commission/milestone view, and `owner_id = auth.uid()` RLS policies on all tables.
+- [x] **Verification Gate:** `npm run build` & `npm run lint` pass on `main`; SQL migration linted/reviewed and merged from `database` → `main`.
 
 ---
 
@@ -90,7 +90,7 @@ updated: 2026-12-02
 
 | Phase | Days | Primary Branches | Status |
 |---|---|---|---|
-| 1. Foundation & Database | Day 1 | `main`, `database` | ⬜ Not Started |
+| 1. Foundation & Database | Day 1 | `main`, `database` | ✅ Complete |
 | 2. Model, Data & Backend + Postman | Days 2–3 | `backend`, `test` | ⬜ Not Started |
 | 3. Public Growth Model ("The Ledger") | Days 4–5 | `frontend` | ⬜ Not Started |
 | 4. Auth, Tracker & Vercel Deploy | Day 6 | `frontend`, `main` | ⬜ Not Started |

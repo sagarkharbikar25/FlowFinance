@@ -56,6 +56,7 @@ export function LoginCard() {
         return;
       }
 
+      document.cookie = "ledger-demo-session=; path=/; max-age=0";
       setState("success");
       setTimeout(() => {
         router.push("/tracker");
@@ -67,11 +68,10 @@ export function LoginCard() {
     }
   }
 
-  function fillDemoCredentials() {
-    setEmail("admin@flowfinance.in");
-    setPassword("demo1234");
-    setErrorMsg("");
-    setState("idle");
+  function handleExploreDemo() {
+    document.cookie = "ledger-demo-session=1; path=/; max-age=86400";
+    router.push("/tracker");
+    router.refresh();
   }
 
   return (
@@ -181,20 +181,19 @@ export function LoginCard() {
             <span>Sign in</span>
           )}
         </button>
+
+        <button
+          type="button"
+          onClick={handleExploreDemo}
+          className="flex h-11 w-full items-center justify-center rounded-lg border border-rule bg-transparent px-4 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-surface-2 active:scale-[0.98]"
+        >
+          Explore Tracker Demo
+        </button>
       </form>
 
-      <div className="mt-6 flex items-center justify-between border-t border-rule pt-4 font-mono text-xs text-muted">
-        <span>Admin access only</span>
-        {!process.env.NEXT_PUBLIC_SUPABASE_URL && (
-          <button
-            type="button"
-            onClick={fillDemoCredentials}
-            className="underline underline-offset-4 hover:text-ink"
-          >
-            Fill demo login
-          </button>
-        )}
-      </div>
+      <p className="mt-6 border-t border-rule pt-4 text-center font-mono text-xs text-muted">
+        Admin access only · Demo uses sample data
+      </p>
     </motion.div>
   );
 }

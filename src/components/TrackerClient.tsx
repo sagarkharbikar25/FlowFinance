@@ -85,13 +85,14 @@ export function TrackerClient() {
     setLoading(true);
     setDbError(null);
 
-    if (hasDemoCookie() && !process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    if (hasDemoCookie()) {
       setDemoMode(true);
-      setLeads(
-        statusFilter === "all"
-          ? DEMO_LEADS
-          : DEMO_LEADS.filter((l) => l.status === statusFilter)
-      );
+      setLeads((prev) => {
+        const source = prev.length > 0 ? prev : DEMO_LEADS;
+        return statusFilter === "all"
+          ? source
+          : source.filter((l) => l.status === statusFilter);
+      });
       setStats(DEMO_STATS);
       setLoading(false);
       return;
@@ -139,6 +140,39 @@ export function TrackerClient() {
       return;
     }
 
+    if (demoMode) {
+      const newLead: LeadRecord = {
+        id: `demo-${Date.now()}`,
+        created_at: new Date().toISOString(),
+        owner_id: "demo-admin",
+        name,
+        org,
+        segment,
+        channel_id: null,
+        source: "demo_explorer",
+        consent: true,
+        status: "new",
+        notes: null,
+      };
+      setLeads((prev) => [newLead, ...prev]);
+      setStats((prev) =>
+        prev
+          ? {
+              ...prev,
+              total_leads: prev.total_leads + 1,
+              funnel_counts: {
+                ...prev.funnel_counts,
+                new: prev.funnel_counts.new + 1,
+              },
+            }
+          : prev
+      );
+      setName("");
+      setOrg("");
+      setConsent(false);
+      return;
+    }
+
     setSaving(true);
     try {
       const res = await fetch("/api/leads", {
@@ -161,6 +195,12 @@ export function TrackerClient() {
   }
 
   async function handleStatusChange(id: string, nextStatus: LeadStatus) {
+    if (demoMode) {
+      setLeads((prev) =>
+        prev.map((l) => (l.id === id ? { ...l, status: nextStatus } : l))
+      );
+      return;
+    }
     await fetch(`/api/leads/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },

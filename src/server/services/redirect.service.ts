@@ -8,6 +8,28 @@ function hashValue(raw: string): string {
   return createHash("sha256").update(`${salt}:${raw}`).digest("hex");
 }
 
+export function assertSafeRedirectUrl(rawUrl: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new AppError(400, "INVALID_TARGET", "Invalid referral target URL");
+  }
+
+  const allowedProtocols =
+    process.env.NODE_ENV === "production" ? ["https:"] : ["https:", "http:"];
+
+  if (!allowedProtocols.includes(parsed.protocol)) {
+    throw new AppError(
+      400,
+      "UNSAFE_REDIRECT",
+      "Unsafe redirect protocol rejected"
+    );
+  }
+
+  return parsed.toString();
+}
+
 export const redirectService = {
   async resolveAndLogClick(
     serviceClient: SupabaseClient,
@@ -24,6 +46,8 @@ export const redirectService = {
       throw new AppError(404, "NOT_FOUND", "Referral link not found");
     }
 
+    const safeTarget = assertSafeRedirectUrl(link.target_url);
+
     await linksRepo.logClick(serviceClient, {
       owner_id: link.owner_id,
       link_id: link.id,
@@ -31,6 +55,6 @@ export const redirectService = {
       ua_hash: hashValue(meta.userAgent),
     });
 
-    return link.target_url;
+    return safeTarget;
   },
 };

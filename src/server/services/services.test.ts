@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createLeadSchema } from "./leads.service";
 import { verifyConversionSchema } from "./conversions.service";
 import { computeStatsSummary } from "./stats.service";
+import { assertSafeRedirectUrl } from "./redirect.service";
 
 describe("leads & conversions validation", () => {
   it("rejects lead creation when consent is false", () => {
@@ -52,5 +53,18 @@ describe("computeStatsSummary", () => {
       bonus_inr: 7000,
       remaining: 2,
     });
+  });
+});
+
+describe("assertSafeRedirectUrl", () => {
+  it("allows valid https URLs and rejects javascript/data protocols", () => {
+    expect(assertSafeRedirectUrl("https://flowfinance.in/ref?a=1")).toBe(
+      "https://flowfinance.in/ref?a=1"
+    );
+    expect(() => assertSafeRedirectUrl("javascript:alert(1)")).toThrow();
+    expect(() =>
+      assertSafeRedirectUrl("data:text/html,<script>alert(1)</script>")
+    ).toThrow();
+    expect(() => assertSafeRedirectUrl("not-a-url")).toThrow();
   });
 });

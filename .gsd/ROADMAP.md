@@ -49,12 +49,12 @@ updated: 2026-12-02
 ---
 
 ## Phase 3: Public Growth Model UI — "The Ledger" (Days 4–5)
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 **Target Branch:** `frontend`
 **Objective:** Build the public Growth Model screens following `/unslop`, `/ui-skills`, and `plan/ui.md` (Ink Navy + Pearl White + Electric Coral, Fraunces + DM Sans + IBM Plex Mono, zero AI slop).
 
 **Day 4 Tasks (`frontend`):**
-- [ ] **Plan 3.1 (`frontend`):** App shell (`TopBar` with sliding `layoutId` underline, `ComplianceStrip`, `Folio` headers, theme toggle, `CommandBar` `Ctrl+K`), `public/brand/logo-mark.svg`, and Overview screen (`FlowMap` using `d3-sankey` math + React SVG, coral leak drops, and `LeakDrawer`).
+- [x] **Plan 3.1 (`frontend`):** App shell (`TopBar` with sliding `layoutId` underline, `ComplianceStrip`, `Folio` headers, theme toggle, `CommandBar` `Ctrl+K`), `public/brand/logo-mark.svg`, and Overview screen (`FlowMap` using `d3-sankey` math + React SVG, coral leak drops, and `LeakDrawer`).
 
 **Day 5 Tasks (`frontend`):**
 - [ ] **Plan 3.2 (`frontend`):** Build `FunnelLab` (live sliders + runway readout + ▲/▼ deltas + Reset), `ChannelLedger` (sortable ruled table + Rejected Options), `Personas` (Beachhead marked with 2px ink top border), `Partnerships`, and `Roadmap` (drawn on compliance calendar).

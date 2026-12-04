@@ -1,16 +1,14 @@
+import { AppShell } from "@/components/AppShell";
+import { OverviewClient } from "@/components/OverviewClient";
+import { CHANNELS } from "@/data/channels";
+import { runScenario } from "@/model/scenarios";
+
 export default function HomePage() {
+  const model = runScenario(CHANNELS.map((c) => c.input));
+
   return (
-    <main className="mx-auto max-w-[1200px] px-6 py-12">
-      <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted">
-        Folio 01 · Overview
-      </p>
-      <h1 className="mt-2 font-serif text-3xl text-balance text-ink">
-        The Ledger
-      </h1>
-      <p className="mt-3 max-w-[68ch] text-pretty text-muted">
-        Foundation scaffold ready. Growth Model and Referral Tracker will be
-        wired in Phases 2–4.
-      </p>
-    </main>
+    <AppShell>
+      <OverviewClient model={model} />
+    </AppShell>
   );
 }

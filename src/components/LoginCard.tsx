@@ -23,6 +23,26 @@ export function LoginCard() {
     setState("loading");
     setErrorMsg("");
 
+    const hasSupabaseEnv = Boolean(
+      process.env.NEXT_PUBLIC_SUPABASE_URL &&
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    );
+
+    if (!hasSupabaseEnv) {
+      if (!email.trim() || !password) {
+        setState("error");
+        setErrorMsg("Enter email and password for demo preview");
+        return;
+      }
+      document.cookie = "ledger-demo-session=1; path=/; max-age=86400";
+      setState("success");
+      setTimeout(() => {
+        router.push("/tracker");
+        router.refresh();
+      }, 300);
+      return;
+    }
+
     try {
       const supabase = createSupabaseBrowserClient();
       const { error } = await supabase.auth.signInWithPassword({
@@ -45,6 +65,13 @@ export function LoginCard() {
       setState("error");
       setErrorMsg("Unable to reach authentication service");
     }
+  }
+
+  function fillDemoCredentials() {
+    setEmail("admin@flowfinance.in");
+    setPassword("demo1234");
+    setErrorMsg("");
+    setState("idle");
   }
 
   return (
@@ -156,9 +183,18 @@ export function LoginCard() {
         </button>
       </form>
 
-      <p className="mt-6 border-t border-rule pt-4 text-center font-mono text-xs text-muted">
-        Admin access only
-      </p>
+      <div className="mt-6 flex items-center justify-between border-t border-rule pt-4 font-mono text-xs text-muted">
+        <span>Admin access only</span>
+        {!process.env.NEXT_PUBLIC_SUPABASE_URL && (
+          <button
+            type="button"
+            onClick={fillDemoCredentials}
+            className="underline underline-offset-4 hover:text-ink"
+          >
+            Fill demo login
+          </button>
+        )}
+      </div>
     </motion.div>
   );
 }

@@ -18,6 +18,52 @@ const STATUSES: LeadStatus[] = [
   "lost",
 ];
 
+const DEMO_LEADS: LeadRecord[] = [
+  {
+    id: "demo-1",
+    created_at: new Date().toISOString(),
+    owner_id: "demo-admin",
+    name: "Rohan Mehta, FCA",
+    org: "Mehta & Associates CA",
+    segment: "ca_firm",
+    channel_id: null,
+    source: "gst_webinar_dec",
+    consent: true,
+    status: "converted",
+    notes: "Demo entry",
+  },
+  {
+    id: "demo-2",
+    created_at: new Date().toISOString(),
+    owner_id: "demo-admin",
+    name: "Ananya Nair",
+    org: "Kaveri D2C Foods",
+    segment: "smb",
+    channel_id: null,
+    source: "ca-gst-dec",
+    consent: true,
+    status: "demo",
+    notes: null,
+  },
+];
+
+const DEMO_STATS: StatsSummary = {
+  funnel_counts: { new: 0, contacted: 0, demo: 1, trial: 0, converted: 1, lost: 0 },
+  total_leads: 2,
+  verified_count: 1,
+  pending_count: 0,
+  commission_inr: 500,
+  milestone_bonus_inr: 0,
+  next_milestone: { threshold: 5, bonus_inr: 4000, remaining: 4 },
+};
+
+function hasDemoCookie(): boolean {
+  return (
+    typeof document !== "undefined" &&
+    document.cookie.includes("ledger-demo-session=1")
+  );
+}
+
 export function TrackerClient() {
   const router = useRouter();
   const [leads, setLeads] = useState<LeadRecord[]>([]);
@@ -25,6 +71,7 @@ export function TrackerClient() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [loading, setLoading] = useState(true);
   const [dbError, setDbError] = useState<string | null>(null);
+  const [demoMode, setDemoMode] = useState(false);
 
   // Quick-add lead state
   const [name, setName] = useState("");
@@ -37,6 +84,19 @@ export function TrackerClient() {
   const loadData = useCallback(async () => {
     setLoading(true);
     setDbError(null);
+
+    if (hasDemoCookie() && !process.env.NEXT_PUBLIC_SUPABASE_URL) {
+      setDemoMode(true);
+      setLeads(
+        statusFilter === "all"
+          ? DEMO_LEADS
+          : DEMO_LEADS.filter((l) => l.status === statusFilter)
+      );
+      setStats(DEMO_STATS);
+      setLoading(false);
+      return;
+    }
+
     try {
       const query =
         statusFilter === "all" ? "" : `?status=${encodeURIComponent(statusFilter)}`;
@@ -110,8 +170,11 @@ export function TrackerClient() {
   }
 
   async function handleSignOut() {
-    const supabase = createSupabaseBrowserClient();
-    await supabase.auth.signOut();
+    document.cookie = "ledger-demo-session=; path=/; max-age=0";
+    if (process.env.NEXT_PUBLIC_SUPABASE_URL) {
+      const supabase = createSupabaseBrowserClient();
+      await supabase.auth.signOut();
+    }
     router.push("/login");
   }
 
@@ -145,6 +208,12 @@ export function TrackerClient() {
           </button>
         </div>
       </div>
+
+      {demoMode && (
+        <div className="rounded-xl border border-rule bg-surface px-4 py-3 font-mono text-xs text-muted">
+          Demo preview active — connect Supabase keys in .env.local for live Postgres persistence.
+        </div>
+      )}
 
       {dbError && (
         <div

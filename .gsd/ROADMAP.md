@@ -33,13 +33,13 @@ updated: 2026-12-02
 ---
 
 ## Phase 2: Core Model Engine, Static Strategy Data & Backend APIs (Days 2–3)
-**Status:** ⬜ Not Started
+**Status:** 🔄 In Progress
 **Target Branches:** `backend` + `test`
 **Objective:** Build the pure TS funnel/revenue model, structured sample strategy data (`src/data/*`), server-side Supabase helpers, layered services/repos, all 7 API/redirect routes, and verify via Vitest + Postman.
 
 **Day 2 Tasks (`backend` + `test`):**
-- [ ] **Plan 2.1 (`backend`):** Implement `src/model/funnel.ts`, `src/model/revenue.ts`, `src/model/scenarios.ts` (pure functions, zero UI imports) and `src/data/*.ts` (`personas.ts`, `channels.ts`, `assumptions.ts`, `calendar.ts` with Indian compliance dates).
-- [ ] **Plan 2.2 (`test`):** Write `src/model/*.test.ts` (zero spend, 100% conversion, 0% stage, rounding, negative input rejection) and run `npx vitest run`.
+- [x] **Plan 2.1 (`backend`):** Implement `src/model/funnel.ts`, `src/model/revenue.ts`, `src/model/scenarios.ts` (pure functions, zero UI imports) and `src/data/*.ts` (`personas.ts`, `channels.ts`, `assumptions.ts`, `calendar.ts` with Indian compliance dates).
+- [x] **Plan 2.2 (`test`):** Write `src/model/*.test.ts` (zero spend, 100% conversion, 0% stage, rounding, negative input rejection) and run `npx vitest run`.
 
 **Day 3 Tasks (`backend`):**
 - [ ] **Plan 2.3 (`backend`):** Implement `src/server/lib/*` (`supabase-server.ts`, `errors.ts`, `ratelimit.ts`), `src/server/repositories/*` (`leads.repo.ts`, `conversions.repo.ts`), and `src/server/services/*` (`leads.service.ts`, `conversions.service.ts`, `stats.service.ts`).

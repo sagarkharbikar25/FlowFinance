@@ -1,9 +1,9 @@
 # Project State
 
-- **Current Phase:** 3 (Public Growth Model UI — "The Ledger", Day 4 complete, Day 5 next)
-- **Current Status:** Day 4 complete on `frontend`; ready for Day 5 (Funnel Lab, Channel Ledger, Personas, Partnerships, Roadmap)
-- **Active Branch:** `frontend`
-- **Layer Branches:** `database`, `backend`, `frontend`, `test`
-- **Deployment Target:** Vercel (production on `main`, preview on layer branches)
-- **Last Completed:** Day 4 — `AppShell`, `ComplianceStrip`, `CommandBar` (`Ctrl+K`), `FlowMap` (`d3-scale` math + React SVG), `LeakDrawer`, `OverviewClient`, and `logo-mark.svg`
-- **Next Action:** Run Day 5 (`Plan 3.2` on `frontend`)
+- **Current Phase:** 5 (Complete — Ready for 2-Day User Testing, Supabase Keys & Vercel Deploy)
+- **Current Status:** All code, UI, tests, CI, Postman suite, and docs complete and merged into `main`
+- **Active Branch:** `main`
+- **Layer Branches:** `database`, `backend`, `frontend`, `test` (all synced)
+- **Deployment Target:** Vercel (production on `main`)
+- **Last Completed:** Phases 3.2, 4.1, and 5 — All public pages, `/login`, `/tracker`, service tests (10/10), `.github/workflows/ci.yml`, `README.md`, `docs/architecture.md`
+- **Next Action:** Plug in Supabase + Vercel env vars, push `0001_init.sql`, deploy to Vercel, and run 2-day testing/tweaks

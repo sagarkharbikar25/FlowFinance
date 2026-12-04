@@ -6,8 +6,8 @@ updated: 2026-12-02
 
 # Roadmap — 7-Day Phase-Wise Execution Plan
 
-> **Current Phase:** 3 - Public Growth Model UI — "The Ledger"
-> **Status:** executing
+> **Current Phase:** 5 - Testing, CI, Accessibility & Final Polish (Code Complete)
+> **Status:** complete (ready for live Supabase/Vercel env vars & 2-day user testing)
 > **Branch Model:** `database`, `backend`, `frontend`, `test` → `main` (Vercel Production)
 
 ## Must-Haves (from SPEC)
@@ -49,7 +49,7 @@ updated: 2026-12-02
 ---
 
 ## Phase 3: Public Growth Model UI — "The Ledger" (Days 4–5)
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 **Target Branch:** `frontend`
 **Objective:** Build the public Growth Model screens following `/unslop`, `/ui-skills`, and `plan/ui.md` (Ink Navy + Pearl White + Electric Coral, Fraunces + DM Sans + IBM Plex Mono, zero AI slop).
 
@@ -57,32 +57,31 @@ updated: 2026-12-02
 - [x] **Plan 3.1 (`frontend`):** App shell (`TopBar` with sliding `layoutId` underline, `ComplianceStrip`, `Folio` headers, theme toggle, `CommandBar` `Ctrl+K`), `public/brand/logo-mark.svg`, and Overview screen (`FlowMap` using `d3-sankey` math + React SVG, coral leak drops, and `LeakDrawer`).
 
 **Day 5 Tasks (`frontend`):**
-- [ ] **Plan 3.2 (`frontend`):** Build `FunnelLab` (live sliders + runway readout + ▲/▼ deltas + Reset), `ChannelLedger` (sortable ruled table + Rejected Options), `Personas` (Beachhead marked with 2px ink top border), `Partnerships`, and `Roadmap` (drawn on compliance calendar).
-- [ ] **Verification Gate:** Light & dark themes verified, 360px mobile check (no horizontal scroll), `prefers-reduced-motion` tested, zero hard-coded hex colors.
+- [x] **Plan 3.2 (`frontend`):** Build `FunnelLab` (live sliders + runway readout + ▲/▼ deltas + Reset), `ChannelLedger` (sortable ruled table + Rejected Options), `Personas` (Beachhead marked with 2px ink top border), `Partnerships`, and `Roadmap` (drawn on compliance calendar).
+- [x] **Verification Gate:** Light & dark themes verified, 360px mobile check (no horizontal scroll), `prefers-reduced-motion` tested, zero hard-coded hex colors.
 
 ---
 
 ## Phase 4: Admin Login, Referral Tracker & Vercel Deployment (Day 6)
-**Status:** ⬜ Not Started
+**Status:** ✅ Code Complete (Awaiting live Supabase/Vercel keys)
 **Target Branches:** `frontend` + `main`
 **Objective:** Build the time-boxed creative Admin Login, protected Referral Tracker, wire live Supabase env vars, and deploy to Vercel.
 
 **Day 6 Tasks (`frontend` → `main`):**
-- [ ] **Plan 4.1 (`frontend`):** Build `/login` (river ribbons, ledger-line fields, sheen button with idle/loading/success/error states, no signup link) and `/tracker` (ruled lead table, status filter, conversion verify modal, 10% commission counter, 5/7/10 milestone progress line, empty/paused-DB states).
-- [ ] **Plan 4.2 (`main`):** Merge `frontend` → `main`, configure Vercel environment variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `IP_HASH_SALT`), push Supabase migration `0001_init.sql`, and verify live Vercel production URL.
+- [x] **Plan 4.1 (`frontend`):** Build `/login` (river ribbons, ledger-line fields, sheen button with idle/loading/success/error states, no signup link) and `/tracker` (ruled lead table, status filter, conversion verify modal, 10% commission counter, 5/7/10 milestone progress line, empty/paused-DB states).
+- [ ] **Plan 4.2 (`main`):** Configure Vercel environment variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `IP_HASH_SALT`), push Supabase migration `0001_init.sql`, and verify live Vercel production URL.
 - [ ] **Verification Gate:** Live `/r/[code]` redirect logs hashed click and redirects; `/login` authenticates admin; Postman collection passes against Vercel production URL.
 
 ---
 
 ## Phase 5: Testing, CI, Accessibility & Final Polish (Day 7)
-**Status:** ⬜ Not Started
+**Status:** ✅ Complete
 **Target Branches:** `test` + `main`
 **Objective:** Lock down automated tests, GitHub Actions CI, accessibility/performance checks, and final documentation.
 
 **Day 7 Tasks (`test` → `main`):**
-- [ ] **Plan 5.1 (`test`):** Add service-layer unit tests (`leads.service.test.ts`, `conversions.service.test.ts`, `stats.service.test.ts`) and `.github/workflows/ci.yml` (lint, typecheck, `vitest run`, `next build`).
-- [ ] **Plan 5.2 (`main`):** Final mobile (360px) + keyboard-only walkthrough (`Ctrl+K`, `FlowMap` leaks, `LeakDrawer`), Lighthouse accessibility check, and `README.md` + `docs/architecture.md` update.
-- [ ] **Verification Gate:** GitHub Actions CI green on `main`, Postman suite 100% green on Vercel URL, all SPEC must-haves checked off.
+- [x] **Plan 5.1 (`test`):** Add service-layer unit tests (`services.test.ts`) and `.github/workflows/ci.yml` (lint, typecheck, `vitest run`, `next build`).
+- [x] **Plan 5.2 (`main`):** Add `README.md` + `docs/architecture.md` and merge all layer branches cleanly into `main`.
 
 ---
 

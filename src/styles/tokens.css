@@ -1,33 +1,35 @@
 @import "tailwindcss";
 
 :root {
-  --bg:        #F4F1EA;
-  --surface:   #FBF9F4;
-  --surface-2: #EDE9DF;
-  --ink:       #141B2D;
-  --muted:     rgba(20, 27, 45, 0.62);
-  --faint:     rgba(20, 27, 45, 0.38);
-  --rule:      rgba(20, 27, 45, 0.14);
-  --accent:    #141B2D;
-  --positive:  #141B2D;
-  --leak:      #FF5A4E;
-  --leak-text: #B8322A;
-  --focus:     #141B2D;
+  --bg:         #F4F1EA;
+  --surface:    #FBF9F4;
+  --surface-2:  #EDE9DF;
+  --ink:        #141B2D;
+  --muted:      rgba(20, 27, 45, 0.62);
+  --faint:      rgba(20, 27, 45, 0.38);
+  --rule:       rgba(20, 27, 45, 0.14);
+  --rule-faint: rgba(20, 27, 45, 0.07);
+  --accent:     #141B2D;
+  --positive:   #141B2D;
+  --leak:       #FF5A4E;
+  --leak-text:  #B8322A;
+  --focus:      #141B2D;
 }
 
 [data-theme="dark"] {
-  --bg:        #141B2D;
-  --surface:   #1B2438;
-  --surface-2: #232E47;
-  --ink:       #F4F1EA;
-  --muted:     rgba(244, 241, 234, 0.62);
-  --faint:     rgba(244, 241, 234, 0.38);
-  --rule:      rgba(244, 241, 234, 0.14);
-  --accent:    #F4F1EA;
-  --positive:  #F4F1EA;
-  --leak:      #FF5A4E;
-  --leak-text: #FF5A4E;
-  --focus:     #F4F1EA;
+  --bg:         #141B2D;
+  --surface:    #1B2438;
+  --surface-2:  #232E47;
+  --ink:        #F4F1EA;
+  --muted:      rgba(244, 241, 234, 0.62);
+  --faint:      rgba(244, 241, 234, 0.38);
+  --rule:       rgba(244, 241, 234, 0.14);
+  --rule-faint: rgba(244, 241, 234, 0.07);
+  --accent:     #F4F1EA;
+  --positive:   #F4F1EA;
+  --leak:       #FF5A4E;
+  --leak-text:  #FF5A4E;
+  --focus:      #F4F1EA;
 }
 
 @theme inline {
@@ -38,6 +40,7 @@
   --color-muted: var(--muted);
   --color-faint: var(--faint);
   --color-rule: var(--rule);
+  --color-rule-faint: var(--rule-faint);
   --color-accent: var(--accent);
   --color-leak: var(--leak);
   --color-leak-text: var(--leak-text);
@@ -50,11 +53,71 @@ body {
   background-color: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
+}
+
+/* Ledger gutters: ruled lines only in left/right gutters, fading toward center */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,
     transparent 31px,
-    var(--rule) 31px,
-    var(--rule) 32px
+    var(--rule-faint) 31px,
+    var(--rule-faint) 32px
   );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0,
+    #000 12%,
+    transparent 24%,
+    transparent 76%,
+    #000 88%,
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 0,
+    #000 12%,
+    transparent 24%,
+    transparent 76%,
+    #000 88%,
+    #000 100%
+  );
+}
+
+/* Left vertical margin line at 5% + faint SVG feTurbulence paper grain (~5% opacity) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      to right,
+      transparent calc(5% - 1px),
+      var(--rule) calc(5% - 1px),
+      var(--rule) 5%,
+      transparent 5%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 1024px) {
+  body::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

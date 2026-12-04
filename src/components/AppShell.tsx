@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Moon, Search, Sun } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
+import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { BrandMark } from "./LeakDropIcon";
 import { ComplianceStrip } from "./ComplianceStrip";
 import { CommandBar } from "./CommandBar";
@@ -23,12 +24,41 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [dark, setDark] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [hasSession, setHasSession] = useState(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("ledger-theme");
     if (saved === "dark") {
       setDark(true);
       document.documentElement.setAttribute("data-theme", "dark");
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    try {
+      const supabase = createSupabaseBrowserClient();
+      supabase.auth
+        .getSession()
+        .then(({ data }) => {
+          if (active) setHasSession(Boolean(data.session));
+        })
+        .catch(() => {});
+
+      const { data: listener } = supabase.auth.onAuthStateChange(
+        (_event, session) => {
+          if (active) setHasSession(Boolean(session));
+        }
+      );
+
+      return () => {
+        active = false;
+        listener.subscription.unsubscribe();
+      };
+    } catch {
+      return () => {
+        active = false;
+      };
     }
   }, []);
 
@@ -96,16 +126,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <div className="flex items-center gap-2">
               <Link
-                href="/tracker"
-                className="hidden rounded-lg border border-rule px-2.5 py-1.5 font-mono text-xs text-muted transition-colors hover:border-ink hover:text-ink sm:inline-block"
+                href={hasSession ? "/tracker" : "/login"}
+                className="inline-flex min-h-11 items-center rounded-lg border border-rule px-3 font-mono text-xs text-muted transition-colors hover:border-ink hover:text-ink md:min-h-9"
               >
-                Tracker
+                Admin
               </Link>
               <button
                 type="button"
                 onClick={() => setCmdOpen(true)}
                 aria-label="Open command bar"
-                className="flex h-9 items-center gap-2 rounded-lg border border-rule px-2.5 font-mono text-xs text-muted transition-colors hover:border-ink hover:text-ink"
+                className="flex min-h-11 items-center gap-2 rounded-lg border border-rule px-3 font-mono text-xs text-muted transition-colors hover:border-ink hover:text-ink md:min-h-9 md:px-2.5"
               >
                 <Search className="size-3.5" strokeWidth={1.5} />
                 <span className="hidden sm:inline">Ctrl+K</span>
@@ -114,7 +144,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 type="button"
                 onClick={toggleTheme}
                 aria-label={dark ? "Switch to light ledger paper" : "Switch to dark ink theme"}
-                className="flex size-9 items-center justify-center rounded-lg border border-rule text-muted transition-colors hover:border-ink hover:text-ink"
+                className="flex size-11 items-center justify-center rounded-lg border border-rule text-muted transition-colors hover:border-ink hover:text-ink md:size-9"
               >
                 {dark ? (
                   <Sun className="size-4" strokeWidth={1.5} />

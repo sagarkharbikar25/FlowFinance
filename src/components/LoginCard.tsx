@@ -10,6 +10,9 @@ import { cn } from "@/lib/cn";
 
 type AuthState = "idle" | "loading" | "success" | "error";
 
+const DEMO_EMAIL = "admin@flowfinance.in";
+const DEMO_PASSWORD = "Admin@123456";
+
 export function LoginCard() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -18,36 +21,15 @@ export function LoginCard() {
   const [state, setState] = useState<AuthState>("idle");
   const [errorMsg, setErrorMsg] = useState("");
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function signInWithCredentials(targetEmail: string, targetPassword: string) {
     setState("loading");
     setErrorMsg("");
-
-    const hasSupabaseEnv = Boolean(
-      process.env.NEXT_PUBLIC_SUPABASE_URL &&
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-    );
-
-    if (!hasSupabaseEnv) {
-      if (!email.trim() || !password) {
-        setState("error");
-        setErrorMsg("Enter email and password for demo preview");
-        return;
-      }
-      document.cookie = "ledger-demo-session=1; path=/; max-age=86400";
-      setState("success");
-      setTimeout(() => {
-        router.push("/tracker");
-        router.refresh();
-      }, 300);
-      return;
-    }
 
     try {
       const supabase = createSupabaseBrowserClient();
       const { error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
+        email: targetEmail.trim(),
+        password: targetPassword,
       });
 
       if (error) {
@@ -56,7 +38,6 @@ export function LoginCard() {
         return;
       }
 
-      document.cookie = "ledger-demo-session=; path=/; max-age=0";
       setState("success");
       setTimeout(() => {
         router.push("/tracker");
@@ -68,10 +49,15 @@ export function LoginCard() {
     }
   }
 
-  function handleExploreDemo() {
-    document.cookie = "ledger-demo-session=1; path=/; max-age=86400";
-    router.push("/tracker");
-    router.refresh();
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    await signInWithCredentials(email, password);
+  }
+
+  async function handleExploreDemo() {
+    setEmail(DEMO_EMAIL);
+    setPassword(DEMO_PASSWORD);
+    await signInWithCredentials(DEMO_EMAIL, DEMO_PASSWORD);
   }
 
   return (
@@ -184,15 +170,16 @@ export function LoginCard() {
 
         <button
           type="button"
+          disabled={state === "loading" || state === "success"}
           onClick={handleExploreDemo}
-          className="flex h-11 w-full items-center justify-center rounded-lg border border-rule bg-transparent px-4 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-surface-2 active:scale-[0.98]"
+          className="flex h-11 w-full items-center justify-center rounded-lg border border-rule bg-transparent px-4 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-surface-2 active:scale-[0.98] disabled:opacity-60"
         >
-          Explore Tracker Demo
+          Explore with Demo Admin
         </button>
       </form>
 
       <p className="mt-6 border-t border-rule pt-4 text-center font-mono text-xs text-muted">
-        Admin access only · Demo uses sample data
+        Admin access only · Demo: admin@flowfinance.in
       </p>
     </motion.div>
   );

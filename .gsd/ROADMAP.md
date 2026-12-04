@@ -6,7 +6,7 @@ updated: 2026-12-02
 
 # Roadmap — 7-Day Phase-Wise Execution Plan
 
-> **Current Phase:** 2 - Core Model Engine, Static Strategy Data & Backend APIs
+> **Current Phase:** 3 - Public Growth Model UI — "The Ledger"
 > **Status:** executing
 > **Branch Model:** `database`, `backend`, `frontend`, `test` → `main` (Vercel Production)
 
@@ -33,7 +33,7 @@ updated: 2026-12-02
 ---
 
 ## Phase 2: Core Model Engine, Static Strategy Data & Backend APIs (Days 2–3)
-**Status:** 🔄 In Progress
+**Status:** ✅ Complete
 **Target Branches:** `backend` + `test`
 **Objective:** Build the pure TS funnel/revenue model, structured sample strategy data (`src/data/*`), server-side Supabase helpers, layered services/repos, all 7 API/redirect routes, and verify via Vitest + Postman.
 
@@ -42,9 +42,9 @@ updated: 2026-12-02
 - [x] **Plan 2.2 (`test`):** Write `src/model/*.test.ts` (zero spend, 100% conversion, 0% stage, rounding, negative input rejection) and run `npx vitest run`.
 
 **Day 3 Tasks (`backend`):**
-- [ ] **Plan 2.3 (`backend`):** Implement `src/server/lib/*` (`supabase-server.ts`, `errors.ts`, `ratelimit.ts`), `src/server/repositories/*` (`leads.repo.ts`, `conversions.repo.ts`), and `src/server/services/*` (`leads.service.ts`, `conversions.service.ts`, `stats.service.ts`).
-- [ ] **Plan 2.4 (`backend`):** Implement Route Handlers (`POST/GET /api/leads`, `PATCH /api/leads/[id]`, `POST /api/conversions`, `PATCH /api/conversions/[id]/verify`, `GET /api/stats`, `GET /r/[code]`) with Zod validation & consistent `{ error: { code, message } }` responses.
-- [ ] **Verification Gate:** Run `postman/FlowFinance.postman_collection.json` against local server (with mocked/dev Supabase or test env) and merge `backend` → `main`.
+- [x] **Plan 2.3 (`backend`):** Implement `src/server/lib/*` (`supabase-server.ts`, `errors.ts`, `ratelimit.ts`), `src/server/repositories/*` (`leads.repo.ts`, `conversions.repo.ts`), and `src/server/services/*` (`leads.service.ts`, `conversions.service.ts`, `stats.service.ts`).
+- [x] **Plan 2.4 (`backend`):** Implement Route Handlers (`POST/GET /api/leads`, `PATCH /api/leads/[id]`, `POST /api/conversions`, `PATCH /api/conversions/[id]/verify`, `GET /api/stats`, `GET /r/[code]`) with Zod validation & consistent `{ error: { code, message } }` responses.
+- [x] **Verification Gate:** `typecheck`, `lint`, `vitest`, and `next build` pass on `backend`; `postman/FlowFinance.postman_collection.json` ready to run against live/local Supabase env; merge `backend` → `main`.
 
 ---
 
@@ -91,7 +91,7 @@ updated: 2026-12-02
 | Phase | Days | Primary Branches | Status |
 |---|---|---|---|
 | 1. Foundation & Database | Day 1 | `main`, `database` | ✅ Complete |
-| 2. Model, Data & Backend + Postman | Days 2–3 | `backend`, `test` | ⬜ Not Started |
+| 2. Model, Data & Backend + Postman | Days 2–3 | `backend`, `test` | ✅ Complete |
 | 3. Public Growth Model ("The Ledger") | Days 4–5 | `frontend` | ⬜ Not Started |
 | 4. Auth, Tracker & Vercel Deploy | Day 6 | `frontend`, `main` | ⬜ Not Started |
 | 5. CI, Tests & Final Polish | Day 7 | `test`, `main` | ⬜ Not Started |

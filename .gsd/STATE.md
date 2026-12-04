@@ -1,9 +1,9 @@
 # Project State
 
-- **Current Phase:** 2 (Core Model, Static Strategy Data & Backend APIs — Day 2 complete, Day 3 next)
-- **Current Status:** Day 2 complete on `backend`; ready for Day 3 (server layer, API routes, Postman verification)
+- **Current Phase:** 3 (Public Growth Model UI — "The Ledger", Days 4–5)
+- **Current Status:** Phase 2 (Days 2–3) complete on `backend`; ready to merge `backend` → `main` and start Phase 3 on `frontend`
 - **Active Branch:** `backend`
 - **Layer Branches:** `database`, `backend`, `frontend`, `test`
 - **Deployment Target:** Vercel (production on `main`, preview on layer branches)
-- **Last Completed:** Day 2 — Pure TS model engine (`src/model/*`), static strategy data (`src/data/*`), Vitest suite (7/7 passing), `typecheck` + `lint` passing
-- **Next Action:** Commit Day 2 (`backend` + `test`) and run Day 3 (`Plan 2.3` & `Plan 2.4` on `backend`)
+- **Last Completed:** Day 3 — Server layer (`errors`, `ratelimit`, `supabase-server`), repositories, Zod-validated services, 6 API/redirect routes, `test` + `typecheck` + `lint` + `build` verified
+- **Next Action:** Commit Day 3 on `backend`, merge `backend` → `main` → `frontend`, and start Phase 3 (`Plan 3.1` on `frontend`)

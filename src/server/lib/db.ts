@@ -13,10 +13,14 @@ function getPool(): Pool {
         "Missing environment variable: DATABASE_URL"
       );
     }
+    const isRemoteSsl =
+      connectionString.includes("supabase") ||
+      connectionString.includes("sslmode=require");
     globalForPg.pgPool = new Pool({
       connectionString,
       max: 10,
       idleTimeoutMillis: 30_000,
+      ...(isRemoteSsl ? { ssl: { rejectUnauthorized: false } } : {}),
     });
   }
   return globalForPg.pgPool;

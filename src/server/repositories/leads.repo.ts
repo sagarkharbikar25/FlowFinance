@@ -1,5 +1,5 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { AppError } from "@/server/lib/errors";
+import { query } from "@/server/lib/db";
 
 export type LeadStatus =
   | "new"
@@ -12,7 +12,6 @@ export type LeadStatus =
 export interface LeadRecord {
   id: string;
   created_at: string;
-  owner_id: string;
   name: string;
   org: string;
   segment: string;
@@ -24,7 +23,6 @@ export interface LeadRecord {
 }
 
 export interface CreateLeadRow {
-  owner_id: string;
   name: string;
   org: string;
   segment: string;
@@ -35,65 +33,89 @@ export interface CreateLeadRow {
 }
 
 export const leadsRepo = {
-  async create(
-    supabase: SupabaseClient,
-    row: CreateLeadRow
-  ): Promise<LeadRecord> {
-    const { data, error } = await supabase
-      .from("leads")
-      .insert(row)
-      .select("*")
-      .single();
-
-    if (error) {
-      throw new AppError(400, "DB_ERROR", error.message);
-    }
-    return data as LeadRecord;
+  async create(row: CreateLeadRow): Promise<LeadRecord> {
+    const rows = await query<LeadRecord>(
+      `insert into public.leads (name, org, segment, channel_id, source, consent, notes)
+       values ($1, $2, $3, $4, $5, $6, $7)
+       returning *`,
+      [
+        row.name,
+        row.org,
+        row.segment,
+        row.channel_id ?? null,
+        row.source ?? null,
+        row.consent,
+        row.notes ?? null,
+      ]
+    );
+    return rows[0];
   },
 
-  async list(
-    supabase: SupabaseClient,
-    opts: { status?: LeadStatus; page: number; limit: number }
-  ): Promise<{ items: LeadRecord[]; total: number }> {
-    const from = (opts.page - 1) * opts.limit;
-    const to = from + opts.limit - 1;
-
-    let query = supabase
-      .from("leads")
-      .select("*", { count: "exact" })
-      .order("created_at", { ascending: false })
-      .range(from, to);
+  async list(opts: {
+    status?: LeadStatus;
+    page: number;
+    limit: number;
+  }): Promise<{ items: LeadRecord[]; total: number }> {
+    const offset = (opts.page - 1) * opts.limit;
 
     if (opts.status) {
-      query = query.eq("status", opts.status);
+      const [items, countRows] = await Promise.all([
+        query<LeadRecord>(
+          `select * from public.leads
+           where status = $1
+           order by created_at desc
+           limit $2 offset $3`,
+          [opts.status, opts.limit, offset]
+        ),
+        query<{ total: string }>(
+          `select count(*)::text as total from public.leads where status = $1`,
+          [opts.status]
+        ),
+      ]);
+      return { items, total: Number(countRows[0]?.total ?? 0) };
     }
 
-    const { data, error, count } = await query;
-    if (error) {
-      throw new AppError(500, "DB_ERROR", error.message);
-    }
+    const [items, countRows] = await Promise.all([
+      query<LeadRecord>(
+        `select * from public.leads
+         order by created_at desc
+         limit $1 offset $2`,
+        [opts.limit, offset]
+      ),
+      query<{ total: string }>(`select count(*)::text as total from public.leads`),
+    ]);
 
-    return { items: (data ?? []) as LeadRecord[], total: count ?? 0 };
+    return { items, total: Number(countRows[0]?.total ?? 0) };
   },
 
   async updateById(
-    supabase: SupabaseClient,
     id: string,
     patch: { status?: LeadStatus; notes?: string | null }
   ): Promise<LeadRecord> {
-    const { data, error } = await supabase
-      .from("leads")
-      .update(patch)
-      .eq("id", id)
-      .select("*")
-      .maybeSingle();
+    const sets: string[] = [];
+    const params: unknown[] = [];
 
-    if (error) {
-      throw new AppError(400, "DB_ERROR", error.message);
+    if (patch.status !== undefined) {
+      params.push(patch.status);
+      sets.push(`status = $${params.length}`);
     }
-    if (!data) {
+    if (patch.notes !== undefined) {
+      params.push(patch.notes);
+      sets.push(`notes = $${params.length}`);
+    }
+
+    params.push(id);
+    const rows = await query<LeadRecord>(
+      `update public.leads
+       set ${sets.join(", ")}
+       where id = $${params.length}
+       returning *`,
+      params
+    );
+
+    if (!rows[0]) {
       throw new AppError(404, "NOT_FOUND", "Lead not found");
     }
-    return data as LeadRecord;
+    return rows[0];
   },
 };

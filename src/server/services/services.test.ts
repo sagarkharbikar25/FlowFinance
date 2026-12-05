@@ -3,6 +3,7 @@ import { createLeadSchema } from "./leads.service";
 import { verifyConversionSchema } from "./conversions.service";
 import { computeStatsSummary } from "./stats.service";
 import { assertSafeRedirectUrl } from "./redirect.service";
+import { createSessionToken, verifySessionToken } from "@/server/lib/auth";
 
 describe("leads & conversions validation", () => {
   it("rejects lead creation when consent is false", () => {
@@ -66,5 +67,14 @@ describe("assertSafeRedirectUrl", () => {
       assertSafeRedirectUrl("data:text/html,<script>alert(1)</script>")
     ).toThrow();
     expect(() => assertSafeRedirectUrl("not-a-url")).toThrow();
+  });
+});
+
+describe("session token signing", () => {
+  it("signs and verifies valid tokens and rejects tampered ones", () => {
+    process.env.AUTH_SECRET = "test-secret-key-32-chars-minimum";
+    const token = createSessionToken("admin@flowfinance.in");
+    expect(verifySessionToken(token)).toEqual({ sub: "admin@flowfinance.in" });
+    expect(verifySessionToken(`${token}tampered`)).toBeNull();
   });
 });

@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Eye, EyeOff, Loader2 } from "lucide-react";
 import { motion } from "motion/react";
-import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { BrandMark, LeakDropIcon } from "./LeakDropIcon";
 import { cn } from "@/lib/cn";
 
@@ -26,15 +25,19 @@ export function LoginCard() {
     setErrorMsg("");
 
     try {
-      const supabase = createSupabaseBrowserClient();
-      const { error } = await supabase.auth.signInWithPassword({
-        email: targetEmail.trim(),
-        password: targetPassword,
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: targetEmail.trim(),
+          password: targetPassword,
+        }),
       });
 
-      if (error) {
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
         setState("error");
-        setErrorMsg("Invalid email or password");
+        setErrorMsg(json.error?.message ?? "Invalid email or password");
         return;
       }
 
@@ -42,7 +45,7 @@ export function LoginCard() {
       setTimeout(() => {
         router.push("/tracker");
         router.refresh();
-      }, 350);
+      }, 300);
     } catch {
       setState("error");
       setErrorMsg("Unable to reach authentication service");
@@ -79,7 +82,6 @@ export function LoginCard() {
       </div>
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-6" noValidate>
-        {/* Email ledger-line field */}
         <div className="group relative">
           <label
             htmlFor="admin-email"
@@ -105,7 +107,6 @@ export function LoginCard() {
           />
         </div>
 
-        {/* Password ledger-line field */}
         <div className="group relative">
           <label
             htmlFor="admin-password"

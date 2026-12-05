@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut, Plus, RefreshCw } from "lucide-react";
-import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 import type { LeadRecord, LeadStatus } from "@/server/repositories/leads.repo";
 import type { StatsSummary } from "@/server/services/stats.service";
 import { formatCount, inr } from "@/lib/format";
@@ -110,9 +109,9 @@ export function TrackerClient() {
   }
 
   async function handleSignOut() {
-    const supabase = createSupabaseBrowserClient();
-    await supabase.auth.signOut();
+    await fetch("/api/auth/logout", { method: "POST" });
     router.push("/login");
+    router.refresh();
   }
 
   return (

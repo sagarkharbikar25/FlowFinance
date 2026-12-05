@@ -1,4 +1,3 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { AppError } from "@/server/lib/errors";
 import {
@@ -23,22 +22,18 @@ export const verifyConversionSchema = z.object({
 
 export const conversionsService = {
   async createConversion(
-    supabase: SupabaseClient,
-    userId: string,
     raw: unknown
   ): Promise<{ record: ConversionRecord; created: boolean }> {
     const input = createConversionSchema.parse(raw);
 
     const existing = await conversionsRepo.findByIdempotencyKey(
-      supabase,
       input.idempotency_key
     );
     if (existing) {
       return { record: existing, created: false };
     }
 
-    const record = await conversionsRepo.create(supabase, {
-      owner_id: userId,
+    const record = await conversionsRepo.create({
       lead_id: input.lead_id,
       plan: input.plan,
       first_month_amount_inr: input.first_month_amount_inr,
@@ -48,15 +43,11 @@ export const conversionsService = {
     return { record, created: true };
   },
 
-  async verifyConversion(
-    supabase: SupabaseClient,
-    id: string,
-    raw: unknown
-  ): Promise<ConversionRecord> {
+  async verifyConversion(id: string, raw: unknown): Promise<ConversionRecord> {
     const validId = z.string().uuid().parse(id);
     const input = verifyConversionSchema.parse(raw);
 
-    const existing = await conversionsRepo.findById(supabase, validId);
+    const existing = await conversionsRepo.findById(validId);
     if (!existing) {
       throw new AppError(404, "NOT_FOUND", "Conversion not found");
     }
@@ -73,7 +64,7 @@ export const conversionsService = {
       );
     }
 
-    return conversionsRepo.updateVerification(supabase, validId, {
+    return conversionsRepo.updateVerification(validId, {
       status: input.status,
       evidence_note: input.evidence_note,
       verified_at: new Date().toISOString(),

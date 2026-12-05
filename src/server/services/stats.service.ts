@@ -1,4 +1,3 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   conversionsRepo,
   type ConversionRecord,
@@ -89,10 +88,10 @@ export function computeStatsSummary(
 }
 
 export const statsService = {
-  async getStats(supabase: SupabaseClient): Promise<StatsSummary> {
+  async getStats(): Promise<StatsSummary> {
     const [{ items: leads }, conversions] = await Promise.all([
-      leadsRepo.list(supabase, { page: 1, limit: 1000 }),
-      conversionsRepo.listAll(supabase),
+      leadsRepo.list({ page: 1, limit: 1000 }),
+      conversionsRepo.listAll(),
     ]);
 
     return computeStatsSummary(leads, conversions);

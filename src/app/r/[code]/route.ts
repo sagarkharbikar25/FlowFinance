@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { errorResponse } from "@/server/lib/errors";
 import { assertRateLimit } from "@/server/lib/ratelimit";
-import { createServiceClient } from "@/server/lib/supabase-server";
 import { redirectService } from "@/server/services/redirect.service";
 
 export async function GET(
@@ -17,12 +16,10 @@ export async function GET(
     assertRateLimit(`redirect:${ip}`, 30, 60_000);
 
     const { code } = await context.params;
-    const serviceClient = createServiceClient();
-    const targetUrl = await redirectService.resolveAndLogClick(
-      serviceClient,
-      code,
-      { ip, userAgent }
-    );
+    const targetUrl = await redirectService.resolveAndLogClick(code, {
+      ip,
+      userAgent,
+    });
 
     return NextResponse.redirect(targetUrl, { status: 302 });
   } catch (err) {

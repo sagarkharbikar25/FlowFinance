@@ -1,4 +1,3 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { leadsRepo, type LeadRecord } from "@/server/repositories/leads.repo";
 
@@ -44,14 +43,9 @@ export const updateLeadSchema = z
   });
 
 export const leadsService = {
-  async createLead(
-    supabase: SupabaseClient,
-    userId: string,
-    raw: unknown
-  ): Promise<LeadRecord> {
+  async createLead(raw: unknown): Promise<LeadRecord> {
     const input = createLeadSchema.parse(raw);
-    return leadsRepo.create(supabase, {
-      owner_id: userId,
+    return leadsRepo.create({
       name: input.name,
       org: input.org,
       segment: input.segment,
@@ -63,7 +57,6 @@ export const leadsService = {
   },
 
   async listLeads(
-    supabase: SupabaseClient,
     rawQuery: Record<string, string | null>
   ): Promise<{ items: LeadRecord[]; total: number; page: number; limit: number }> {
     const query = listLeadsQuerySchema.parse({
@@ -72,17 +65,13 @@ export const leadsService = {
       limit: rawQuery.limit ?? undefined,
     });
 
-    const { items, total } = await leadsRepo.list(supabase, query);
+    const { items, total } = await leadsRepo.list(query);
     return { items, total, page: query.page, limit: query.limit };
   },
 
-  async updateLead(
-    supabase: SupabaseClient,
-    id: string,
-    raw: unknown
-  ): Promise<LeadRecord> {
+  async updateLead(id: string, raw: unknown): Promise<LeadRecord> {
     const validId = z.string().uuid().parse(id);
     const patch = updateLeadSchema.parse(raw);
-    return leadsRepo.updateById(supabase, validId, patch);
+    return leadsRepo.updateById(validId, patch);
   },
 };

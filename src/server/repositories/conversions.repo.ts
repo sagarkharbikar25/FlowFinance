@@ -1,12 +1,10 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { AppError } from "@/server/lib/errors";
+import { query } from "@/server/lib/db";
 
 export type ConversionStatus = "pending" | "verified" | "rejected";
 
 export interface ConversionRecord {
   id: string;
   created_at: string;
-  owner_id: string;
   lead_id: string;
   plan: string;
   first_month_amount_inr: number;
@@ -17,62 +15,38 @@ export interface ConversionRecord {
 }
 
 export const conversionsRepo = {
-  async findByIdempotencyKey(
-    supabase: SupabaseClient,
-    key: string
-  ): Promise<ConversionRecord | null> {
-    const { data, error } = await supabase
-      .from("conversions")
-      .select("*")
-      .eq("idempotency_key", key)
-      .maybeSingle();
-
-    if (error) {
-      throw new AppError(500, "DB_ERROR", error.message);
-    }
-    return (data as ConversionRecord | null) ?? null;
+  async findByIdempotencyKey(key: string): Promise<ConversionRecord | null> {
+    const rows = await query<ConversionRecord>(
+      `select * from public.conversions where idempotency_key = $1 limit 1`,
+      [key]
+    );
+    return rows[0] ?? null;
   },
 
-  async findById(
-    supabase: SupabaseClient,
-    id: string
-  ): Promise<ConversionRecord | null> {
-    const { data, error } = await supabase
-      .from("conversions")
-      .select("*")
-      .eq("id", id)
-      .maybeSingle();
-
-    if (error) {
-      throw new AppError(500, "DB_ERROR", error.message);
-    }
-    return (data as ConversionRecord | null) ?? null;
+  async findById(id: string): Promise<ConversionRecord | null> {
+    const rows = await query<ConversionRecord>(
+      `select * from public.conversions where id = $1 limit 1`,
+      [id]
+    );
+    return rows[0] ?? null;
   },
 
-  async create(
-    supabase: SupabaseClient,
-    row: {
-      owner_id: string;
-      lead_id: string;
-      plan: string;
-      first_month_amount_inr: number;
-      idempotency_key: string;
-    }
-  ): Promise<ConversionRecord> {
-    const { data, error } = await supabase
-      .from("conversions")
-      .insert(row)
-      .select("*")
-      .single();
-
-    if (error) {
-      throw new AppError(400, "DB_ERROR", error.message);
-    }
-    return data as ConversionRecord;
+  async create(row: {
+    lead_id: string;
+    plan: string;
+    first_month_amount_inr: number;
+    idempotency_key: string;
+  }): Promise<ConversionRecord> {
+    const rows = await query<ConversionRecord>(
+      `insert into public.conversions (lead_id, plan, first_month_amount_inr, idempotency_key)
+       values ($1, $2, $3, $4)
+       returning *`,
+      [row.lead_id, row.plan, row.first_month_amount_inr, row.idempotency_key]
+    );
+    return rows[0];
   },
 
   async updateVerification(
-    supabase: SupabaseClient,
     id: string,
     patch: {
       status: "verified" | "rejected";
@@ -80,28 +54,19 @@ export const conversionsRepo = {
       verified_at: string;
     }
   ): Promise<ConversionRecord> {
-    const { data, error } = await supabase
-      .from("conversions")
-      .update(patch)
-      .eq("id", id)
-      .select("*")
-      .single();
-
-    if (error) {
-      throw new AppError(400, "DB_ERROR", error.message);
-    }
-    return data as ConversionRecord;
+    const rows = await query<ConversionRecord>(
+      `update public.conversions
+       set status = $1, evidence_note = $2, verified_at = $3
+       where id = $4
+       returning *`,
+      [patch.status, patch.evidence_note, patch.verified_at, id]
+    );
+    return rows[0];
   },
 
-  async listAll(supabase: SupabaseClient): Promise<ConversionRecord[]> {
-    const { data, error } = await supabase
-      .from("conversions")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      throw new AppError(500, "DB_ERROR", error.message);
-    }
-    return (data ?? []) as ConversionRecord[];
+  async listAll(): Promise<ConversionRecord[]> {
+    return query<ConversionRecord>(
+      `select * from public.conversions order by created_at desc`
+    );
   },
 };

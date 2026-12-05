@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Moon, Search, Sun } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
-import { createSupabaseBrowserClient } from "@/lib/supabase-browser";
 import { BrandMark } from "./LeakDropIcon";
 import { ComplianceStrip } from "./ComplianceStrip";
 import { CommandBar } from "./CommandBar";
@@ -36,31 +35,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    try {
-      const supabase = createSupabaseBrowserClient();
-      supabase.auth
-        .getSession()
-        .then(({ data }) => {
-          if (active) setHasSession(Boolean(data.session));
-        })
-        .catch(() => {});
-
-      const { data: listener } = supabase.auth.onAuthStateChange(
-        (_event, session) => {
-          if (active) setHasSession(Boolean(session));
-        }
-      );
-
-      return () => {
-        active = false;
-        listener.subscription.unsubscribe();
-      };
-    } catch {
-      return () => {
-        active = false;
-      };
-    }
-  }, []);
+    fetch("/api/auth/session")
+      .then((res) => (res.ok ? res.json() : { authenticated: false }))
+      .then((data) => {
+        if (active) setHasSession(Boolean(data.authenticated));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {

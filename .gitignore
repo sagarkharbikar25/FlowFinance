@@ -21,3 +21,6 @@ next-env.d.ts
 
 # vercel
 .vercel
+
+# local homelab docs (never commit)
+coolify-setup/

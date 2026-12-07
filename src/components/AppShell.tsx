@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Moon, Search, Sun } from "lucide-react";
+import { Compass, HelpCircle, Moon, Search, Sun } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
 import { BrandMark } from "./LeakDropIcon";
 import { ComplianceStrip } from "./ComplianceStrip";
 import { CommandBar } from "./CommandBar";
+import { LedgerTour } from "./LedgerTour";
 import { cn } from "@/lib/cn";
 
 const NAV_ITEMS = [
@@ -24,6 +25,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [dark, setDark] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
   const [hasSession, setHasSession] = useState(false);
 
   useEffect(() => {
@@ -32,7 +34,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       setDark(true);
       document.documentElement.setAttribute("data-theme", "dark");
     }
-  }, []);
+    if (!window.localStorage.getItem("ledger-tour-done") && pathname === "/") {
+      setTourOpen(true);
+    }
+  }, [pathname]);
+
+  function closeTour() {
+    setTourOpen(false);
+    window.localStorage.setItem("ledger-tour-done", "1");
+  }
 
   const isAuthRoute = pathname === "/login" || pathname === "/tracker";
 
@@ -117,6 +127,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setTourOpen(true)}
+                aria-label="Open quick guide"
+                className="flex min-h-11 items-center gap-1.5 rounded-lg border border-rule px-2.5 font-mono text-xs text-muted transition-colors hover:border-ink hover:text-ink md:min-h-9"
+              >
+                <HelpCircle className="size-3.5" strokeWidth={1.5} />
+                <span className="hidden lg:inline">Guide</span>
+              </button>
               <Link
                 href={hasSession ? "/tracker" : "/login"}
                 prefetch
@@ -216,6 +235,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <CommandBar open={cmdOpen} onClose={() => setCmdOpen(false)} />
+        <LedgerTour open={tourOpen} onClose={closeTour} />
       </div>
     </MotionConfig>
   );

@@ -1,11 +1,9 @@
-import { AppShell } from "@/components/AppShell";
 import { ChannelLedger } from "@/components/ChannelLedger";
 import { CHANNELS, REJECTED_CHANNELS } from "@/data/channels";
 
 export default function ChannelsPage() {
   return (
-    <AppShell>
-      <div className="space-y-8">
+    <div className="space-y-8">
         <div className="border-b border-rule pb-4">
           <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted">
             Folio 03 · Channels
@@ -48,6 +46,5 @@ export default function ChannelsPage() {
           </div>
         </section>
       </div>
-    </AppShell>
   );
 }

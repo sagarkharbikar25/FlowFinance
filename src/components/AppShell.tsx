@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Moon, Search, Sun } from "lucide-react";
+import { Compass, Moon, Search, Sun } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
 import { BrandMark } from "./LeakDropIcon";
 import { ComplianceStrip } from "./ComplianceStrip";
@@ -17,6 +17,7 @@ const NAV_ITEMS = [
   { href: "/funnel-lab", label: "Funnel Lab" },
   { href: "/partners", label: "Partners" },
   { href: "/roadmap", label: "Roadmap" },
+  { href: "/folios", label: "All Folios" },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -33,6 +34,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const isAuthRoute = pathname === "/login" || pathname === "/tracker";
+
   useEffect(() => {
     let active = true;
     fetch("/api/auth/session")
@@ -44,7 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => {
       active = false;
     };
-  }, [pathname]);
+  }, [isAuthRoute]);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -69,13 +72,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }
 
+  if (pathname === "/login") {
+    return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-dvh flex-col">
         <header className="sticky top-0 z-30 h-14 border-b border-rule bg-surface/95 backdrop-blur-xs">
           <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
             <div className="flex items-center gap-6">
-              <Link href="/" className="flex items-center gap-2.5 text-ink">
+              <Link href="/" prefetch className="flex items-center gap-2.5 text-ink">
                 <BrandMark className="size-6" />
                 <span className="font-serif text-lg tracking-[-0.01em]">
                   The Ledger
@@ -89,6 +96,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <Link
                       key={item.href}
                       href={item.href}
+                      prefetch
                       className={cn(
                         "relative px-3 py-2 text-sm transition-colors",
                         active ? "font-medium text-ink" : "text-muted hover:text-ink"
@@ -98,7 +106,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       {active && (
                         <motion.span
                           layoutId="nav-underline"
-                          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                           className="absolute inset-x-3 bottom-0 h-0.5 bg-ink"
                         />
                       )}
@@ -111,6 +119,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-2">
               <Link
                 href={hasSession ? "/tracker" : "/login"}
+                prefetch
                 className="inline-flex min-h-11 items-center rounded-lg border border-rule px-3 font-mono text-xs text-muted transition-colors hover:border-ink hover:text-ink md:min-h-9"
               >
                 Admin
@@ -146,28 +155,64 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {children}
         </main>
 
-        {/* Mobile bottom tab bar (max 5 items) */}
+        {/* Mobile bottom tab bar (5 items max, All Folios gives access to every route) */}
         <nav
           aria-label="Mobile navigation"
           className="fixed inset-x-0 bottom-0 z-30 flex h-14 items-center justify-around border-t border-rule bg-surface px-2 pb-[env(safe-area-inset-bottom)] md:hidden"
         >
-          {NAV_ITEMS.slice(0, 5).map((item) => {
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "px-2 py-1 text-xs",
-                  active
-                    ? "border-b-2 border-ink font-medium text-ink"
-                    : "text-muted"
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+          <Link
+            href="/"
+            prefetch
+            className={cn(
+              "px-2 py-1 text-xs",
+              pathname === "/" ? "border-b-2 border-ink font-medium text-ink" : "text-muted"
+            )}
+          >
+            Overview
+          </Link>
+          <Link
+            href="/channels"
+            prefetch
+            className={cn(
+              "px-2 py-1 text-xs",
+              pathname === "/channels" ? "border-b-2 border-ink font-medium text-ink" : "text-muted"
+            )}
+          >
+            Channels
+          </Link>
+          <Link
+            href="/funnel-lab"
+            prefetch
+            className={cn(
+              "px-2 py-1 text-xs",
+              pathname === "/funnel-lab" ? "border-b-2 border-ink font-medium text-ink" : "text-muted"
+            )}
+          >
+            Lab
+          </Link>
+          <Link
+            href="/folios"
+            prefetch
+            className={cn(
+              "inline-flex items-center gap-1 px-2 py-1 text-xs",
+              pathname === "/folios" ? "border-b-2 border-ink font-medium text-ink" : "text-muted"
+            )}
+          >
+            <Compass className="size-3.5" strokeWidth={1.5} />
+            Folios
+          </Link>
+          <Link
+            href={hasSession ? "/tracker" : "/login"}
+            prefetch
+            className={cn(
+              "px-2 py-1 text-xs",
+              pathname === "/tracker" || pathname === "/login"
+                ? "border-b-2 border-ink font-medium text-ink"
+                : "text-muted"
+            )}
+          >
+            Admin
+          </Link>
         </nav>
 
         <CommandBar open={cmdOpen} onClose={() => setCmdOpen(false)} />

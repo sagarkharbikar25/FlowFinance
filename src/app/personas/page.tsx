@@ -1,12 +1,10 @@
-import { AppShell } from "@/components/AppShell";
 import { PERSONAS } from "@/data/personas";
 import { inr } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
 export default function PersonasPage() {
   return (
-    <AppShell>
-      <div className="space-y-8">
+    <div className="space-y-8">
         <div className="border-b border-rule pb-4">
           <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted">
             Folio 02 · Personas &amp; Segments
@@ -90,6 +88,5 @@ export default function PersonasPage() {
           ))}
         </section>
       </div>
-    </AppShell>
   );
 }

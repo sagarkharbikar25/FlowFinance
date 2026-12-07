@@ -1,6 +1,5 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { AppShell } from "@/components/AppShell";
 import { TrackerClient } from "@/components/TrackerClient";
 import { SESSION_COOKIE, verifySessionToken } from "@/server/lib/auth";
 
@@ -13,9 +12,5 @@ export default async function TrackerPage() {
     redirect("/login");
   }
 
-  return (
-    <AppShell>
-      <TrackerClient />
-    </AppShell>
-  );
+  return <TrackerClient />;
 }

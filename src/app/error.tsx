@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { AppShell } from "@/components/AppShell";
 import { LeakDropIcon } from "@/components/LeakDropIcon";
 
 function classifyError(message: string): {
@@ -10,7 +9,7 @@ function classifyError(message: string): {
   detail: string;
 } {
   const lower = message.toLowerCase();
-  if (lower.includes("fetch") || lower.includes("network") || lower.includes("supabase")) {
+  if (lower.includes("fetch") || lower.includes("network") || lower.includes("db")) {
     return {
       code: "503 · Connection issue",
       title: "Data is waking up or unreachable",
@@ -41,33 +40,31 @@ export default function RouteError({
   const info = classifyError(error.message ?? "");
 
   return (
-    <AppShell>
-      <div className="mx-auto max-w-lg rounded-xl border border-rule bg-surface p-8">
-        <div className="flex items-center gap-2.5">
-          <LeakDropIcon className="size-4" />
-          <p className="font-mono text-xs uppercase tracking-[0.06em] text-leak-text">
-            {info.code}
-          </p>
-        </div>
-        <h1 className="mt-3 font-serif text-2xl text-ink">{info.title}</h1>
-        <p className="mt-2 text-pretty text-sm text-muted">{info.detail}</p>
-
-        <div className="mt-6 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={reset}
-            className="inline-flex h-11 items-center rounded-lg bg-accent px-4 text-sm font-medium text-bg"
-          >
-            Try again
-          </button>
-          <Link
-            href="/"
-            className="inline-flex h-11 items-center rounded-lg border border-rule px-4 text-sm text-ink hover:bg-surface-2"
-          >
-            Return to Overview
-          </Link>
-        </div>
+    <div className="mx-auto max-w-lg rounded-xl border border-rule bg-surface p-8">
+      <div className="flex items-center gap-2.5">
+        <LeakDropIcon className="size-4" />
+        <p className="font-mono text-xs uppercase tracking-[0.06em] text-leak-text">
+          {info.code}
+        </p>
       </div>
-    </AppShell>
+      <h1 className="mt-3 font-serif text-2xl text-ink">{info.title}</h1>
+      <p className="mt-2 text-pretty text-sm text-muted">{info.detail}</p>
+
+      <div className="mt-6 flex flex-wrap gap-3">
+        <button
+          type="button"
+          onClick={reset}
+          className="inline-flex h-11 items-center rounded-lg bg-accent px-4 text-sm font-medium text-bg"
+        >
+          Try again
+        </button>
+        <Link
+          href="/"
+          className="inline-flex h-11 items-center rounded-lg border border-rule px-4 text-sm text-ink hover:bg-surface-2"
+        >
+          Return to Overview
+        </Link>
+      </div>
+    </div>
   );
 }

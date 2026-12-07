@@ -1,10 +1,8 @@
-import { AppShell } from "@/components/AppShell";
 import { ROADMAP_ITEMS } from "@/data/calendar";
 
 export default function RoadmapPage() {
   return (
-    <AppShell>
-      <div className="space-y-8">
+    <div className="space-y-8">
         <div className="border-b border-rule pb-4">
           <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted">
             Folio 06 · Roadmap
@@ -51,6 +49,5 @@ export default function RoadmapPage() {
           ))}
         </div>
       </div>
-    </AppShell>
   );
 }

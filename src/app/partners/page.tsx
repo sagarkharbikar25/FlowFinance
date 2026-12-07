@@ -1,5 +1,3 @@
-import { AppShell } from "@/components/AppShell";
-
 const PARTNERS = [
   {
     type: "CAs & Tax Advisory Firms",
@@ -35,8 +33,7 @@ const PARTNERS = [
 
 export default function PartnersPage() {
   return (
-    <AppShell>
-      <div className="space-y-8">
+    <div className="space-y-8">
         <div className="border-b border-rule pb-4">
           <p className="font-mono text-xs uppercase tracking-[0.06em] text-muted">
             Folio 05 · Partnerships
@@ -82,6 +79,5 @@ export default function PartnersPage() {
           </div>
         </div>
       </div>
-    </AppShell>
   );
 }

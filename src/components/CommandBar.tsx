@@ -23,6 +23,7 @@ const STATIC_ITEMS: CommandItem[] = [
   { id: "pg-lab", group: "Pages", label: "Funnel Lab", meta: "Folio 04", href: "/funnel-lab" },
   { id: "pg-partners", group: "Pages", label: "Partnerships", meta: "Folio 05", href: "/partners" },
   { id: "pg-roadmap", group: "Pages", label: "30/60/90 Roadmap", meta: "Folio 06", href: "/roadmap" },
+  { id: "pg-folios", group: "Pages", label: "All Folios — Navigation Index", meta: "Folio 00", href: "/folios" },
   { id: "pg-tracker", group: "Pages", label: "Referral Tracker (Admin)", meta: "Private", href: "/tracker" },
   ...PERSONAS.map((p) => ({
     id: p.id,

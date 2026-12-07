@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, DM_Sans, IBM_Plex_Mono } from "next/font/google";
+import { AppShell } from "@/components/AppShell";
 import "@/styles/tokens.css";
 
 const fraunces = Fraunces({
@@ -37,7 +38,9 @@ export default function RootLayout({
       lang="en"
       className={`${fraunces.variable} ${dmSans.variable} ${ibmPlexMono.variable}`}
     >
-      <body className="min-h-dvh antialiased">{children}</body>
+      <body className="min-h-dvh antialiased">
+        <AppShell>{children}</AppShell>
+      </body>
     </html>
   );
 }
